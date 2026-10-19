@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+case "$1" in
+    install|upgrade)
+        for file in /usr/lib/libcamhal.so.0 /usr/lib/gstreamer-1.0/libgsticamerasrc.so; do
+            if [ -e "$file" ] || [ -L "$file" ]; then
+                echo "Legacy camera file $file can override the packaged stack." >&2
+                echo "Follow the migration instructions in manual/packaging.md first." >&2
+                exit 1
+            fi
+        done
+        ;;
+esac
+#DEBHELPER#

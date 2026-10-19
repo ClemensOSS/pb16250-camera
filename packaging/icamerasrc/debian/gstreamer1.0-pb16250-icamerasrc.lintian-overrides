@@ -1,0 +1,4 @@
+# This small interface library only calls GLib/GObject (g_log and
+# g_type_register_static). It has no required libc symbols; --as-needed
+# correctly drops a direct libc dependency. Plugin loading is checked.
+gstreamer1.0-pb16250-icamerasrc: library-not-linked-against-libc [usr/lib/x86_64-linux-gnu/libgsticamerainterface-1.0.so.1.0.0]

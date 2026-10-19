@@ -1,0 +1,29 @@
+Source: ipu6-camera-hal
+Section: contrib/misc
+Priority: optional
+Maintainer: ClemensOSS <opentvviewer@protonmail.com>
+Build-Depends: debhelper-compat (= 13), cmake, ninja-build, pkgconf, libexpat1-dev, libdrm-dev, libssl-dev,
+ libpb16250-ipu6-bins-dev (= @ipu6-camera-bins@), python3
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+
+Package: libpb16250-camhal0
+Architecture: amd64
+Section: contrib/libs
+Depends: libpb16250-ipu6-bins (= @ipu6-camera-bins@),
+ ${shlibs:Depends}, ${misc:Depends}
+Recommends: firmware-intel-graphics
+Conflicts: libcamhal0
+Replaces: libcamhal0
+Description: Intel camera HAL and configuration for the PB16250
+ Camera HAL adaptor, IPU6 plugins and camera configuration from the
+ verified upstream revision. Local configuration is preserved as conffiles.
+
+Package: libpb16250-camhal-dev
+Architecture: amd64
+Section: contrib/libdevel
+Depends: libpb16250-camhal0 (= ${binary:Version}), ${misc:Depends}
+Conflicts: libcamhal-dev
+Replaces: libcamhal-dev
+Description: development files for the PB16250 camera HAL
+ Headers, linker symlink and pkg-config metadata for the matching HAL.

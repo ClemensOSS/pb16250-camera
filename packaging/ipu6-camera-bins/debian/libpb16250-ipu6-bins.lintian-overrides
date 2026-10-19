@@ -1,0 +1,6 @@
+# Intel permits redistribution of these binaries without modification.
+# Preserve their symbols and embedded vendor RUNPATHs; do not strip/patchelf.
+# Artifact tests compare every packaged ELF byte-for-byte with upstream.
+libpb16250-ipu6-bins: unstripped-binary-or-object [usr/lib/x86_64-linux-gnu/*.so.0]
+libpb16250-ipu6-bins: custom-library-search-path RUNPATH /p/ipu/external/intel/gcc-9.2.0/lib [usr/lib/x86_64-linux-gnu/libia_*.so.0]
+libpb16250-ipu6-bins: custom-library-search-path RUNPATH /usr/lib [usr/lib/x86_64-linux-gnu/libgcss-*.so.0]

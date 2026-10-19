@@ -1,0 +1,13 @@
+Debian package: linux-source-7.2
+Package version: 7.2.6-1~bpo13+1
+Reference kernel: 7.2.6+deb13-amd64
+Archive: linux-source-7.2.tar.xz
+Archive SHA-256: 48820cf63130e3b611127bc455009b365f1dbfae069612d812557ae5f1da0723
+
+sources/kernel contains unmodified files extracted from this archive.
+Only drivers/media/pci/intel/ipu-bridge.c,
+drivers/media/i2c/cvs/{core.c,v4l2.c,icvs.h,Makefile}, and
+drivers/platform/x86/intel/int3472/* are copied.
+The GPL-2.0 license text is included alongside these components.
+No full kernel checkout or archive is stored in this workspace.
+Kernel-derived source licenses and copyright notices are retained.

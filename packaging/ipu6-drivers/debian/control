@@ -1,0 +1,23 @@
+Source: ipu6-drivers
+Section: kernel
+Priority: optional
+Maintainer: ClemensOSS <opentvviewer@protonmail.com>
+Build-Depends: debhelper-compat (= 13), dh-sequence-dkms, python3
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+
+Package: pb16250-ipu6-drivers-dkms
+Architecture: amd64
+Section: kernel
+Depends: ${misc:Depends}
+Conflicts: intel-ipu6-dkms, ipu6-drivers-dkms
+Description: Intel IPU6 PSYS and supporting sensor DKMS sources
+ Pinned Intel driver sources excluding installation of the unpatched
+ OV05C10. Stock kernel IPU6 core, ISYS and USBIO are retained.
+
+Package: pb16250-ov05c10-cvs-dkms
+Architecture: amd64
+Section: kernel
+Depends: ${misc:Depends}
+Description: PB16250 OV05C10 runtime power-management DKMS sources
+ Patched sensor driver that avoids register access while CVS owns the sensor.

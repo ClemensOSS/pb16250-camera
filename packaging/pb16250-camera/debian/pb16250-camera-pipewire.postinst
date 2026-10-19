@@ -1,0 +1,39 @@
+#!/bin/sh
+set -e
+#DEBHELPER#
+
+case "$1" in
+    configure|abort-upgrade|abort-deconfigure|abort-remove)
+        # dh_installsystemd skips templates. Use its standard enablement policy
+        # for the template-to-template dependency, without guessing a user ID.
+        if deb-systemd-helper --quiet was-enabled camera-pipewire@.path; then
+            deb-systemd-helper enable camera-pipewire@.path >/dev/null || true
+        else
+            deb-systemd-helper update-state camera-pipewire@.path >/dev/null || true
+        fi
+        if [ -z "${DPKG_ROOT:-}" ] && [ -d /run/systemd/system ]; then
+            systemctl --system daemon-reload >/dev/null || true
+            if systemctl --system is-enabled --quiet camera-pipewire@.path; then
+                # A newly enabled dependency does not start for existing logins.
+                # Start only their watchers; the socket gates provider startup.
+                systemctl --system list-units --type=service --state=active \
+                    --plain --no-legend 'user@*.service' |
+                while read -r unit _rest; do
+                    uid=${unit#user@}
+                    uid=${uid%.service}
+                    case "$uid" in ''|*[!0-9]*) continue ;; esac
+                    watcher="camera-pipewire@$uid.path"
+                    # Instance is-enabled does not see template-to-template
+                    # Wants. Check the template above and consult policy here.
+                    policy=0
+                    if [ -x /usr/sbin/policy-rc.d ]; then
+                        /usr/sbin/policy-rc.d "$watcher" start || policy=$?
+                    fi
+                    case "$policy" in
+                        0|104) systemctl --system start "$watcher" >/dev/null || true ;;
+                    esac
+                done
+            fi
+        fi
+        ;;
+esac

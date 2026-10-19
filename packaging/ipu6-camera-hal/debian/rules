@@ -1,0 +1,35 @@
+#!/usr/bin/make -f
+include /usr/share/dpkg/pkg-info.mk
+include /usr/share/dpkg/architecture.mk
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+DPKG_EXPORT_BUILDFLAGS = 1
+include /usr/share/dpkg/buildflags.mk
+export DEB_HOST_MULTIARCH
+export DEB_VERSION
+
+%:
+	dh $@
+
+override_dh_builddeb:
+	dh_builddeb
+	python3 debian/check-debs.py ..
+
+override_dh_auto_configure:
+	dh_auto_configure --buildsystem=cmake --builddirectory=debian/work -- \
+	  -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib/$(DEB_HOST_MULTIARCH) \
+	  -DCMAKE_INSTALL_SYSCONFDIR=/etc -DCMAKE_INSTALL_RPATH= \
+	  -DBUILD_CAMHAL_ADAPTOR=ON -DBUILD_CAMHAL_PLUGIN=ON \
+	  -DIPU_VERSIONS='ipu6;ipu6ep;ipu6epmtl' -DUSE_PG_LITE_PIPE=ON
+
+override_dh_auto_build:
+	dh_auto_build --buildsystem=cmake --builddirectory=debian/work
+
+override_dh_auto_install:
+	dh_auto_install --buildsystem=cmake --builddirectory=debian/work
+	install -D -m 0644 debian/camera-hal.conf debian/tmp/usr/lib/tmpfiles.d/camera-hal.conf
+
+override_dh_auto_clean:
+	rm -rf debian/work
+
+override_dh_makeshlibs:
+	dh_makeshlibs -V

@@ -1,0 +1,5 @@
+/sources/intel/
+/build/
+/packages/
+/scripts/pipewire-camera/camera-provider
+__pycache__/

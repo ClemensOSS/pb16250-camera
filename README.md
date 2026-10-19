@@ -1,0 +1,27 @@
+# Dell PB16250 camera on Debian 13
+
+Camera drivers and an on-demand PipeWire provider for the Dell Pro 16 Plus
+PB16250 (OV05C10). Requires Debian 13 amd64 and kernel 7.2.6 or newer;
+7.2.6+deb13-amd64 is the tested reference.
+
+Choose one installation method:
+
+- [From source](manual/README.md): numbered scripts build and install the stack.
+- [From Debian packages](manual/packages.md): install a complete local runtime set.
+  Package builds passed checks; target installation and hardware testing remain.
+
+Do not mix installation methods. The camera LED is not a reliable privacy
+indicator; use the physical privacy shutter.
+
+References: [camera checks](manual/checks.md), [scripts](manual/scripts.md),
+[source and patch provenance](manual/sources.md),
+[building Debian packages](manual/packaging.md), and
+[packaging research](manual/debian-packaging-survey.md).
+
+Intel checkouts, builds and local packages are excluded from Git.
+
+Run the non-privileged checks from the repository root:
+
+```sh
+python3 -m unittest discover -s tests -v
+```

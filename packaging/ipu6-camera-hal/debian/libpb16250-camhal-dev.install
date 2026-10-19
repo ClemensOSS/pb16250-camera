@@ -1,0 +1,3 @@
+usr/include/libcamhal
+usr/lib/*/libcamhal.so
+usr/lib/*/pkgconfig/libcamhal.pc

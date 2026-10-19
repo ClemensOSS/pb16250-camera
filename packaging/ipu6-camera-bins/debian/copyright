@@ -1,0 +1,19 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: ipu6-camera-bins
+Source: See revisions.tsv in this package
+
+Files: *
+Copyright: Intel Corporation and other contributors; see individual files
+License: Intel-binary
+ The complete upstream terms are in LICENSE in the source package and
+ /usr/share/doc/libpb16250-ipu6-bins/LICENSE in the installed package.
+
+Files: debian/*
+Copyright: 2026 Clemens
+License: GPL-2
+ See /usr/share/common-licenses/GPL-2 on Debian systems.
+
+Files: include/*
+Copyright: 2012-2024 Intel Corporation
+License: Apache-2.0
+ See /usr/share/common-licenses/Apache-2.0 on Debian systems.

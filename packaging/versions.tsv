@@ -1,0 +1,7 @@
+source	version
+ipu6-camera-bins	0~git20250627.30e8766-1
+ipu6-camera-hal	0~git20260925.7ccab62-1
+icamerasrc	0~git20260818.7517af7-1
+ipu6-drivers	0~git20260819.71bddb515-1
+pb16250-camera-kernel	7.2.6-1
+pb16250-camera	0.1.1

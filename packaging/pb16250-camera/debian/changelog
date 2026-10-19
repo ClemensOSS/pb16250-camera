@@ -1,0 +1,7 @@
+pb16250-camera (@VERSION@) trixie; urgency=medium
+
+  * Automatically start the provider when a desktop PipeWire socket appears.
+  * Preserve administrator enablement choices across package upgrades.
+  * Locate DKMS and modinfo independently of the desktop user's PATH.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Sun, 11 Oct 2026 18:00:00 +0200

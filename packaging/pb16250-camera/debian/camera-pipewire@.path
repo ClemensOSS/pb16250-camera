@@ -1,0 +1,11 @@
+[Unit]
+Description=Watch for PipeWire session of camera user %i
+BindsTo=user@%i.service
+After=user@%i.service
+
+[Path]
+PathExists=/run/user/%i/pipewire-0
+Unit=camera-pipewire@%i.service
+
+[Install]
+WantedBy=user@.service

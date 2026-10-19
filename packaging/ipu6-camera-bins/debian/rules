@@ -1,0 +1,36 @@
+#!/usr/bin/make -f
+include /usr/share/dpkg/pkg-info.mk
+include /usr/share/dpkg/architecture.mk
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+DPKG_EXPORT_BUILDFLAGS = 1
+include /usr/share/dpkg/buildflags.mk
+export DEB_HOST_MULTIARCH
+export DEB_VERSION
+
+%:
+	dh $@
+
+override_dh_builddeb:
+	dh_builddeb
+	python3 debian/check-debs.py ..
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+
+override_dh_auto_test:
+
+override_dh_auto_install:
+	python3 debian/install-bins.py
+
+# Preserve the original vendor archives during source cleanup too.
+override_dh_clean:
+	dh_clean -Xlib/
+
+override_dh_strip:
+
+# Proprietary binaries must not be rewritten.
+override_dh_dwz:
+
+override_dh_makeshlibs:
+	dh_makeshlibs -V

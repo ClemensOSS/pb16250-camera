@@ -1,0 +1,4 @@
+usr/lib/*/libcamhal.so.*
+usr/lib/*/libcamhal/plugins/*.so
+etc/camera
+usr/lib/tmpfiles.d/camera-hal.conf

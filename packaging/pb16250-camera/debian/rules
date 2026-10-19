@@ -1,0 +1,35 @@
+#!/usr/bin/make -f
+include /usr/share/dpkg/pkg-info.mk
+include /usr/share/dpkg/architecture.mk
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+DPKG_EXPORT_BUILDFLAGS = 1
+include /usr/share/dpkg/buildflags.mk
+export DEB_HOST_MULTIARCH
+export DEB_VERSION
+
+%:
+	dh $@
+
+override_dh_builddeb:
+	dh_builddeb
+	python3 debian/check-debs.py ..
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	$(MAKE) -C scripts/pipewire-camera
+
+override_dh_auto_test:
+
+override_dh_auto_install:
+	install -D -m 0755 scripts/pipewire-camera/camera-provider debian/pb16250-camera-pipewire/usr/libexec/ipu6-camera-provider
+	install -D -m 0755 scripts/pb16250-camera-setup debian/pb16250-camera-pipewire/usr/bin/pb16250-camera-setup
+	install -D -m 0644 debian/camera-pipewire@.service debian/pb16250-camera-pipewire/usr/lib/systemd/system/camera-pipewire@.service
+	install -D -m 0644 debian/camera-pipewire@.path debian/pb16250-camera-pipewire/usr/lib/systemd/system/camera-pipewire@.path
+
+override_dh_auto_clean:
+	$(MAKE) -C scripts/pipewire-camera clean
+
+override_dh_installsystemd:
+	# Template enablement and running user instances are handled in maintscripts.
+	dh_installsystemd --no-enable --no-start

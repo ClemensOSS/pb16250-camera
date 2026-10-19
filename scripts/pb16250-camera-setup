@@ -1,0 +1,52 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0
+set -euo pipefail
+case ${1:---status} in
+    --status|--enable) action=${1:---status} ;;
+    --help)
+        echo 'Usage: pb16250-camera-setup [--status | --enable]'
+        echo 'Run from a normal desktop terminal. --enable uses sudo for the service.'
+        exit 0 ;;
+    *) echo 'Unknown option; use --help' >&2; exit 2 ;;
+esac
+[[ $# -le 1 ]] || exit 2
+fail() { echo "$*" >&2; exit 1; }
+[[ $(cat /sys/class/dmi/id/product_name) == 'Dell Pro 16 Plus PB16250' ]] ||
+    fail 'This stack is intended for the Dell Pro 16 Plus PB16250.'
+kernel=$(uname -r)
+dpkg --compare-versions "${kernel%%[-+]*}" ge 7.2.6 || fail 'Boot kernel 7.2.6 or newer first.'
+for module in ipu6-drivers ipu-bridge int3472 intel-cvs-led ov05c10-cvs; do
+    version=$(dpkg-query -W -f='${Version}' "pb16250-$module-dkms")
+    status=$(/usr/sbin/dkms status -m "$module" -v "$version" -k "$kernel")
+    [[ $status == *': installed'* ]] || fail "$module/$version is not installed for $kernel."
+    printf '%s\n' "$status"
+done
+for module in usbio gpio-usbio i2c-usbio; do
+    path=$(/usr/sbin/modinfo -k "$kernel" -F filename "$module")
+    case $path in
+        /lib/modules/"$kernel"/kernel/*|/usr/lib/modules/"$kernel"/kernel/*) ;;
+        *) fail "$module is not the stock Debian module: $path" ;;
+    esac
+done
+sb=$(LC_ALL=C mokutil --sb-state) || fail 'Cannot determine Secure Boot state.'
+printf '%s\n' "$sb"
+if [[ $sb == *'SecureBoot enabled'* ]]; then
+    result=0
+    enrollment=$(LC_ALL=C mokutil --ignore-keyring --test-key /var/lib/dkms/mok.pub 2>&1) || result=$?
+    case "$enrollment:$result" in
+        '/var/lib/dkms/mok.pub is already enrolled:0'|'/var/lib/dkms/mok.pub is already enrolled:1'|\
+        '/var/lib/dkms/mok.pub is already in db:0'|'/var/lib/dkms/mok.pub is already in db:1') ;;
+        *) printf '%s\n' "$enrollment" >&2
+           fail 'Enroll using sudo mokutil --import /var/lib/dkms/mok.pub, then reboot and confirm in firmware.' ;;
+    esac
+fi
+gst-inspect-1.0 icamerasrc >/dev/null
+echo 'Installed stack checks passed. After installation/upgrades, fully power off/on before camera testing.'
+if [[ $action == --enable ]]; then
+    ((EUID != 0)) || fail 'Run --enable as your normal desktop user, not root.'
+    [[ -S /run/user/$(id -u)/pipewire-0 ]] || fail 'No PipeWire session found for this desktop user.'
+    sudo systemctl unmask "camera-pipewire@$(id -u).path" "camera-pipewire@$(id -u).service"
+    sudo systemctl enable camera-pipewire@.path
+    sudo systemctl start "camera-pipewire@$(id -u).path"
+fi
+echo 'Select Dell IPU6 Camera. Enable the browser PipeWire camera backend and grant portal permissions.'

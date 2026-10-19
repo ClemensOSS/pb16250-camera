@@ -1,0 +1,37 @@
+Source: pb16250-camera
+Section: contrib/misc
+Priority: optional
+Maintainer: ClemensOSS <opentvviewer@protonmail.com>
+Build-Depends: debhelper-compat (= 13), pkgconf, libpipewire-0.3-dev, libspa-0.2-dev,
+ libgstreamer1.0-dev, libgstreamer-plugins-base1.0-dev, python3
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+
+Package: pb16250-camera-pipewire
+Architecture: amd64
+Section: contrib/video
+Depends: gstreamer1.0-pb16250-icamerasrc (= @icamerasrc@),
+ pipewire, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good,
+ ${shlibs:Depends}, ${misc:Depends}
+Recommends: wireplumber, xdg-desktop-portal, gstreamer1.0-pipewire, sudo
+Description: on-demand PB16250 camera provider for PipeWire
+ Publishes the camera at 1920x1080, 30 fps in the selected user's PipeWire
+ session. Starts automatically when a user's PipeWire socket becomes available.
+ Capture starts only when a client streams. The setup helper checks the stack.
+
+Package: pb16250-camera
+Architecture: amd64
+Section: contrib/metapackages
+Depends: pb16250-camera-pipewire (= ${binary:Version}),
+ pb16250-ipu6-drivers-dkms (= @ipu6-drivers@),
+ pb16250-ipu-bridge-dkms (= @pb16250-camera-kernel@),
+ pb16250-int3472-dkms (= @pb16250-camera-kernel@),
+ pb16250-intel-cvs-led-dkms (= @pb16250-camera-kernel@),
+ pb16250-ov05c10-cvs-dkms (= @ipu6-drivers@),
+ linux-image-amd64 (>= 7.2.6), linux-headers-amd64 (>= 7.2.6),
+ firmware-intel-graphics, mokutil, gstreamer1.0-tools, kmod,
+ ${misc:Depends}
+Description: complete camera stack for the Dell Pro 16 Plus PB16250
+ Installs the tested userspace stack and patched DKMS components.
+ Enable Debian 13 backports first. Secure Boot enrollment and a full
+ power cycle may be required before the camera can be used.

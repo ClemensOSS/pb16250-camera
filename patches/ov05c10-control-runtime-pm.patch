@@ -1,0 +1,49 @@
+Subject: [PATCH] media: ov05c10: hold runtime PM before accessing VBLANK registers
+
+The VBLANK handler selects a register page and reads VTS before acquiring
+a runtime PM reference. Format negotiation can invoke it while the sensor
+is suspended and CVS firmware owns the sensor, causing USBIO timeouts.
+Its error path then drops a reference it never acquired.
+
+Move the existing in-use check before all register accesses. Cache controls
+while suspended; stream startup applies them through ctrl_handler_setup()
+after the CVS bridge has claimed ownership and resumed the sensor.
+Keep the existing hardware VTS calculation when the sensor is in use.
+Do not overwrite a failed control write with a successful trigger write.
+
+--- a/ov05c10.c
++++ b/ov05c10.c
+@@ -519,6 +519,10 @@
+ 	state = v4l2_subdev_get_locked_active_state(&ov05c10->sd);
+ 	format = v4l2_subdev_state_get_format(state, 0);
+ 
++	/* V4L2 controls values will be applied only when power is already up */
++	if (!pm_runtime_get_if_in_use(&client->dev))
++		return 0;
++
+ 	/* Propagate change of current control to all related controls */
+ 	if (ctrl->id == V4L2_CID_VBLANK) {
+ 		ret = cci_write(ov05c10->regmap, REG_PAGE_FLAG, PAGE_1, NULL);
+@@ -540,9 +544,6 @@
+ 			ov05c10->exposure->step,
+ 			ov05c10->cur_mode->height - OV05C10_EXPOSURE_MARGIN);
+ 	}
+-	/* V4L2 controls values will be applied only when power is already up */
+-	if (!pm_runtime_get_if_in_use(&client->dev))
+-		return 0;
+ 
+ 	ret = cci_write(ov05c10->regmap, REG_PAGE_FLAG, PAGE_1, NULL);
+ 	if (ret) {
+@@ -575,6 +576,12 @@
+ 		break;
+ 	}
+ 
++	if (ret) {
++		dev_err(&client->dev, "failed to set control 0x%x: %d\n",
++			ctrl->id, ret);
++		goto err;
++	}
++
+ 	ret = cci_multi_reg_write(ov05c10->regmap, ov05c10_trigger,
+ 				  ARRAY_SIZE(ov05c10_trigger), NULL);
+ 	if (ret) {

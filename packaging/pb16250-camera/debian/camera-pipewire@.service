@@ -1,0 +1,24 @@
+[Unit]
+Description=On-demand Dell IPU6 camera for PipeWire user %i
+BindsTo=user@%i.service
+After=user@%i.service
+Conflicts=camera-loopback.service
+StartLimitIntervalSec=60
+StartLimitBurst=10
+
+[Service]
+Type=simple
+Environment=XDG_RUNTIME_DIR=/run/user/%i
+Environment=PIPEWIRE_RUNTIME_DIR=/run/user/%i
+ExecStartPre=/usr/bin/test -S /run/user/%i/pipewire-0
+ExecStart=/usr/libexec/ipu6-camera-provider
+KillSignal=SIGTERM
+KillMode=control-group
+TimeoutStopSec=20
+Restart=on-failure
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=user@%i.service

@@ -1,0 +1,35 @@
+Subject: media: i2c: cvs: retry sensor ownership handshake with debug logging
+
+Poll the response GPIO for up to 2 s like the legacy driver. Result and
+latency diagnostics use dev_dbg and are disabled by default; enable kernel
+dynamic debug when investigating ownership transfers.
+
+--- a/core.c
++++ b/core.c
+@@ -518,13 +518,23 @@
+ 		status = ctx->wq_resp.resp.state &
+ 			  ICVS_DEV_STATE_ERROR ? -EINVAL : 0;
+ 		break;
+-	case ICVS_HOST_SENSOR_OWNER:
++	case ICVS_HOST_SENSOR_OWNER: {
++		ktime_t start = ktime_get();
++		int tries = 0;
++
+ 		gpiod_set_value_cansleep(ctx->req, cmd->param.param);
+-		fsleep(FW_READY_DELAY_MS * USEC_PER_MSEC);
+-		ret = gpiod_get_value_cansleep(ctx->resp);
++		do {
++			fsleep(FW_READY_DELAY_MS * USEC_PER_MSEC);
++			ret = gpiod_get_value_cansleep(ctx->resp);
++		} while (ret != cmd->param.param && ++tries < 20);
++		dev_dbg(cvs_dev(ctx),
++			 "owner %s: resp=%d after %lld ms (%d retries)\n",
++			 cmd->param.param ? "CVS" : "HOST", ret,
++			 ktime_ms_delta(ktime_get(), start), tries);
+ 		status = cmd->param.param == ret ? 0 : -EINVAL;
+ 		ret = 0; /* success */
+ 		break;
++	}
+ 	case ICVS_HOST_SET_MIPI_CONFIG:
+ 		cmd->cmd_id = cpu_to_be16(ICVS_HOST_SET_MIPI_CONFIG);
+ 		ret = cvs_config_mipi(ctx, cmd, len);

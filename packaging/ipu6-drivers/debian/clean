@@ -1,0 +1,3 @@
+debian/pb16250-*-dkms.dkms
+debian/pb16250-*-dkms.dkms.conf
+debian/pb16250-*-dkms.preinst

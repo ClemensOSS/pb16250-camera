@@ -1,0 +1,5 @@
+usr/include/*
+usr/lib/*/*.la
+usr/lib/*/libgsticamerainterface-1.0.so
+usr/lib/*/gstreamer-1.0/*.la
+usr/lib/*/pkgconfig/libgsticamerasrc.pc

@@ -1,0 +1,23 @@
+Source: ipu6-camera-bins
+Section: non-free/misc
+Priority: optional
+Maintainer: ClemensOSS <opentvviewer@protonmail.com>
+Build-Depends: debhelper-compat (= 13), python3
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+
+Package: libpb16250-ipu6-bins
+Architecture: amd64
+Section: non-free/libs
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Intel IPU6 binary libraries for the PB16250 camera
+ Pinned, unmodified Intel image-processing libraries for IPU6, IPU6EP and
+ IPU6EPMTL. Firmware is supplied separately by Debian.
+
+Package: libpb16250-ipu6-bins-dev
+Architecture: amd64
+Section: non-free/libdevel
+Depends: libpb16250-ipu6-bins (= ${binary:Version}), ${misc:Depends}
+Description: development files for the PB16250 Intel IPU6 libraries
+ Headers, static archives, linker symlinks and pkg-config metadata for
+ building the matching camera HAL.

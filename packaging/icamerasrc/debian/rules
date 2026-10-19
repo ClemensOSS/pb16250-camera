@@ -1,0 +1,26 @@
+#!/usr/bin/make -f
+include /usr/share/dpkg/pkg-info.mk
+include /usr/share/dpkg/architecture.mk
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+DPKG_EXPORT_BUILDFLAGS = 1
+include /usr/share/dpkg/buildflags.mk
+export DEB_HOST_MULTIARCH
+export DEB_VERSION
+
+%:
+	dh $@
+
+override_dh_builddeb:
+	dh_builddeb
+	python3 debian/check-debs.py ..
+
+export CHROME_SLIM_CAMHAL = ON
+
+override_dh_auto_configure:
+	dh_auto_configure -- --libdir=/usr/lib/$(DEB_HOST_MULTIARCH) --enable-gstdrmformat=no
+
+override_dh_auto_install:
+	dh_auto_install --destdir=debian/tmp
+
+override_dh_makeshlibs:
+	dh_makeshlibs -V

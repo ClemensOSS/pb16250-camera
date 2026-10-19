@@ -1,0 +1,36 @@
+From: Clemens <clemens@dell-clemens>
+Subject: [PATCH] media: i2c: cvs: keep firmware defaults on protocol 1.x devices
+
+Protocol 1.x CVS firmware does not prefix I2C responses with 0xCAFEB0BA
+and does not implement GET_DEV_CAPABILITY or SET_DEV_HOST_ID. Intel's
+out-of-tree driver only sends those commands when the prefix ("magic
+number") is present.
+
+The in-tree driver sends SET_DEV_HOST_ID unconditionally. On the
+Synaptics SVP7500 (06cb:0701, protocol 1.0) in a Dell Pro 16 Plus
+PB16250, claiming host privacy LED control leaves the privacy LED off
+while streaming, and releasing only that bit breaks sensor I2C over
+USBIO. Skip the capability query and host identifier when the prefix is
+absent so that the firmware keeps its default LED and power handling.
+
+--- a/core.c
++++ b/core.c
+@@ -388,6 +388,18 @@
+ 
+ 	cvs_set_quirks(ctx, n.resp.vid_pid.v_id, n.resp.vid_pid.p_id);
+ 
++	/*
++	 * Protocol 1.x firmware does not prefix responses and does not
++	 * implement GET_DEV_CAPABILITY or SET_DEV_HOST_ID. Sending the host
++	 * identifier to it changes firmware-owned privacy LED and sensor power
++	 * behaviour, so keep the firmware defaults.
++	 */
++	if (!ctx->prefix && !(ctx->quirks & ICVS_NO_CAPS)) {
++		ctx->quirks |= ICVS_NO_CAPS;
++		dev_info(cvs_dev(ctx),
++			 "legacy protocol firmware, skipping host identifier\n");
++	}
++
+ 	return 0;
+ }
+ 
