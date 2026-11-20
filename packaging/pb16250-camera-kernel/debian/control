@@ -13,13 +13,6 @@ Depends: ${misc:Depends}
 Description: PB16250 IPU bridge DKMS sources
  Kernel-derived bridge with the OV05C10 link-frequency patch.
 
-Package: pb16250-int3472-dkms
-Architecture: amd64
-Section: kernel
-Depends: ${misc:Depends}
-Description: PB16250 INT3472 DKMS sources
- Kernel-derived INT3472 modules with the sensor handshake delay patch.
-
 Package: pb16250-intel-cvs-led-dkms
 Architecture: amd64
 Section: kernel

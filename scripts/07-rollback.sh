@@ -12,7 +12,7 @@ for file in kernel version dkms-before.txt installed-files.list0 previous-files.
 done
 [[ $(cat "$backup/kernel") == "$KERNEL" ]] || die "Backup is for another kernel"
 version=$(cat "$backup/version")
-[[ $version =~ ^7[.]2[.]6[+]pb16250[.][0-9a-f]{12}$ ]] || die "Invalid backup version"
+[[ $version =~ ^7[.][0-9]+[.][0-9]+[+]pb16250[.][0-9a-f]{12}$ ]] || die "Invalid backup version"
 if systemctl list-units --state=active --no-legend 'camera-pipewire@*.service' | grep -q . ||
     systemctl is-active --quiet camera-loopback.service; then
     die "Stop all camera services before rollback"
@@ -34,7 +34,7 @@ for name in "${MODULES[@]}"; do
     install -m 0644 "$ROOT/config/dkms-vision-disabled.conf" "$override"
 done
 if [[ -d $backup/dkms-overrides-before ]]; then
-    for name in "${MODULES[@]}" usbio vision-drivers; do
+    for name in "${MODULES[@]}" "${DISABLED_MODULES[@]}"; do
         if [[ -f $backup/dkms-overrides-before/$name.conf ]]; then
             cp -a --remove-destination "$backup/dkms-overrides-before/$name.conf" "/etc/dkms/$name.conf"
         else

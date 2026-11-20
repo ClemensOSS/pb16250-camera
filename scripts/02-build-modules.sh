@@ -27,18 +27,15 @@ mkdir -p "$output"
 for name in "${MODULES[@]}"; do mkdir "$output/$name-$VERSION"; done
 ipu="$output/ipu6-drivers-$VERSION"
 bridge="$output/ipu-bridge-$VERSION"
-int3472="$output/int3472-$VERSION"
 cvs="$output/intel-cvs-led-$VERSION"
 sensor="$output/ov05c10-cvs-$VERSION"
 git -C "$ROOT/sources/intel/ipu6-drivers" archive HEAD drivers include patches Makefile dkms.conf LICENSE |
     tar -x -C "$ipu"
 cp -a "$ROOT/sources/kernel/ipu-bridge/." "$bridge/"
-cp -a "$ROOT/sources/kernel/int3472/." "$int3472/"
 cp -a "$ROOT/sources/kernel/cvs/." "$cvs/"
 cp "$ROOT/sources/intel/ipu6-drivers/drivers/media/i2c/ov05c10.c" "$sensor/"
-for target in "$bridge" "$int3472" "$cvs"; do cp "$ROOT/sources/kernel/GPL-2.0" "$target/"; done
+for target in "$bridge" "$cvs"; do cp "$ROOT/sources/kernel/GPL-2.0" "$target/"; done
 patch --batch --forward --fuzz=0 -p1 -d "$bridge" < "$ROOT/patches/ipu-bridge-ov05c10-link-frequency.patch"
-patch --batch --forward --fuzz=0 -p1 -d "$int3472" < "$ROOT/patches/int3472-handshake-delay.patch"
 patch --batch --forward --fuzz=0 -p1 -d "$cvs" < "$ROOT/patches/cvs-legacy-protocol-host-id.patch"
 patch --batch --forward --fuzz=0 -p1 -d "$cvs" < "$ROOT/patches/cvs-ownership-handshake-debug.patch"
 patch --batch --forward --fuzz=0 -p1 -d "$sensor" < "$ROOT/patches/ov05c10-control-runtime-pm.patch"
@@ -67,8 +64,6 @@ EOF
     cat "$ROOT/config/dkms-autoinstall.conf" >> "$target/dkms.conf"
 }
 write_config "$bridge" ipu-bridge '' ipu-bridge
-write_config "$int3472" int3472 'CONFIG_INTEL_SKL_INT3472=m' \
-    intel_skl_int3472_discrete intel_skl_int3472_tps68470 intel_skl_int3472_common
 write_config "$cvs" intel-cvs-led 'CONFIG_VIDEO_INTEL_CVS=m' intel_cvs
 write_config "$sensor" ov05c10-cvs '' ov05c10
 printf 'Prepared release %s\n' "$VERSION"

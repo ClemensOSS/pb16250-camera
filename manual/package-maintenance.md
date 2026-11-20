@@ -36,7 +36,7 @@ To remove the packaged camera stack:
 ```sh
 sudo apt purge pb16250-camera pb16250-camera-pipewire \
   pb16250-ipu6-drivers-dkms pb16250-ov05c10-cvs-dkms \
-  pb16250-ipu-bridge-dkms pb16250-int3472-dkms pb16250-intel-cvs-led-dkms \
+  pb16250-ipu-bridge-dkms pb16250-intel-cvs-led-dkms \
   gstreamer1.0-pb16250-icamerasrc libpb16250-camhal0 libpb16250-ipu6-bins
 ```
 

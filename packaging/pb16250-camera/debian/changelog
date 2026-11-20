@@ -1,5 +1,12 @@
 pb16250-camera (@VERSION@) trixie; urgency=medium
 
+  * Require kernel 7.3.4 or newer and drop the INT3472 DKMS dependency.
+  * Break older pb16250-int3472-dkms so upgrades restore the stock module.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Fri, 20 Nov 2026 07:57:54 +0100
+
+pb16250-camera (0.1.1) trixie; urgency=medium
+
   * Automatically start the provider when a desktop PipeWire socket appears.
   * Preserve administrator enablement choices across package upgrades.
   * Locate DKMS and modinfo independently of the desktop user's PATH.

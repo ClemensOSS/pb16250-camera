@@ -7,8 +7,8 @@ case $# in
     1) case $1 in
            --help) usage '[--plan | --destdir NEW_STAGING_ROOT]'; exit 0 ;;
            --plan)
-               printf 'Enable five camera DKMS packages for kernels >= %s; use Debian USBIO.\n' "$MIN_KERNEL"
-               printf 'Disable USBIO replacement and legacy vision-drivers autoinstall.\n'
+               printf 'Enable four camera DKMS packages for kernels >= %s; use Debian USBIO.\n' "$MIN_KERNEL"
+               printf 'Disable USBIO, INT3472 and legacy vision-drivers replacements; use stock modules.\n'
                printf 'Exclude unpatched OV05C10 from ipu6-drivers; retain the separate patched sensor.\n'
                printf 'Write backed-up /etc/dkms overrides only; no build, install, reload, or apt changes.\n'
                /usr/sbin/dkms status -k "$KERNEL"

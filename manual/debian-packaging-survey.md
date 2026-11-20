@@ -14,7 +14,7 @@ no unpublished or differently named packaging exists.
 | `icamerasrc` | Ubuntu OEM `ipu6-icamerasrc` packaging; source package `gst-plugins-icamera` | Useful reference for plugin and interface-library packaging |
 | Intel out-of-tree `ipu6-drivers` | Ubuntu source package `ipu6-drivers` | Still needs our pinned sources and separate patched OV05C10 package |
 | Intel IPU firmware | Debian `firmware-intel-graphics`, source `firmware-nonfree` | Already consumed as a dependency; do not duplicate |
-| Kernel bridge, INT3472 and CVS | Debian `linux` source | Our small DKMS source package carries the local patches |
+| Kernel bridge and CVS | Debian `linux` source | Our small DKMS source package carries the local patches |
 | Local PipeWire provider and metapackage | Authored in this repository | Keep local packaging |
 
 The existing Ubuntu userspace packaging follows the same one-source-per-repo

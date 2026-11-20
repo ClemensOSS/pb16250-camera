@@ -1,11 +1,12 @@
-Subject: [LOCAL] Add OV05C10 link frequencies to the kernel 7.2.6 bridge
+Subject: [LOCAL] Add OV05C10 link frequencies to the kernel 7.3.4 bridge
 
 Adapted from Intel ipu6-drivers patch/v7.0/0004 for a flat extracted
 source directory. Retain the new kernel CVS media graph.
+Upstream as f9536a8065d9 in Linux 7.4; drop once 7.4 is the minimum.
 
 --- a/ipu-bridge.c
 +++ b/ipu-bridge.c
-@@ -81,7 +81,7 @@
+@@ -83,7 +83,7 @@
  	/* Omnivision OV02E10 */
  	IPU_SENSOR_CONFIG("OVTI02E1", 1, 360000000),
  	/* Omnivision ov05c10 */

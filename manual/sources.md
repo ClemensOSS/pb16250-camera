@@ -11,7 +11,7 @@ sources/
   revisions.tsv          Intel repository URLs, branches, and reference commits
   intel/                 Four required Git checkouts; excluded from workspace Git
   kernel-source.txt      Exact Debian kernel source provenance
-  kernel/                Unmodified bridge, CVS, and INT3472 source copies
+  kernel/                Unmodified bridge and CVS source copies
   kernel/SHA256SUMS       Checksums of the copied kernel files
 patches/                 Required patches, applied only to build copies
 scripts/
@@ -41,21 +41,28 @@ at the verified 1920x1080 format.
 | USBIO / GPIO / I2C | Installed Debian kernel | Retain stock modules; no DKMS replacement |
 | Bridge | `sources/kernel/ipu-bridge` | `ipu-bridge-ov05c10-link-frequency.patch` |
 | CVS | `sources/kernel/cvs` | `cvs-legacy-protocol-host-id.patch`, then `cvs-ownership-handshake-debug.patch` |
-| INT3472 | `sources/kernel/int3472` | `int3472-handshake-delay.patch` |
+| INT3472 | Installed kernel | Retain stock modules; Linux 7.3 waits 200 ms for the sensor handshake |
 | Firmware / binary libraries | `sources/intel/ipu6-camera-bins` | No local patch |
 | Camera HAL | `sources/intel/ipu6-camera-hal` | No local source patch |
 | GStreamer source | `sources/intel/icamerasrc` | No local source patch; build against the intended HAL |
 
-DKMS uses autoinstall with a minimum kernel of 7.2.6. The generated full Intel
+DKMS uses autoinstall with a minimum kernel of 7.3.4. The generated full Intel
 package excludes OV05C10 from its install list; only `ov05c10-cvs` installs
-the patched sensor. The installer also disables USBIO replacement and legacy
-`vision-drivers` autoinstall. USBIO/GPIO/I2C are provided by Debian's kernel;
-no replacement package is needed.
-The old ignored `sources/intel/usbio-drivers` checkout may remain locally for
-fallback, but is no longer required, fetched, or built by the recipe.
+the patched sensor. The installer also disables USBIO replacement, legacy
+`vision-drivers` autoinstall and the INT3472 replacement shipped by older
+releases. USBIO/GPIO/I2C are provided by Debian's kernel; no replacement
+package is needed. Intel archived `usbio-drivers`; it is no longer used.
+
+Upstream status of the local patches:
+
+- Bridge: upstream as f9536a8065d9 in Linux 7.4. Drop it once 7.4 is the minimum.
+- CVS legacy protocol and ownership retries: not upstream. linux-next instead
+  drops only the privacy-LED control bit, which breaks sensor I2C on this laptop.
+- OV05C10 runtime PM: applies to Intel's out-of-tree driver. The linux-next
+  in-tree driver lacks the 2888x1808 mode and the 900 MHz link that the HAL uses.
 
 The local sensor patch is `ov05c10-control-runtime-pm.patch`. It expects a
-flat `ov05c10.c` in the build directory; the bridge/CVS/INT3472 patches
+flat `ov05c10.c` in the build directory; the bridge/CVS patches
 likewise expect their respective flat source directories. Apply each with
 `patch --batch --forward --fuzz=0 -p1 -d BUILD_COMPONENT`.
 The bridge patch came from Intel's kernel patch set; its paths were

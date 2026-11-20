@@ -6,7 +6,7 @@ dynamic debug when investigating ownership transfers.
 
 --- a/core.c
 +++ b/core.c
-@@ -518,13 +518,23 @@
+@@ -520,13 +520,23 @@
  		status = ctx->wq_resp.resp.state &
  			  ICVS_DEV_STATE_ERROR ? -EINVAL : 0;
  		break;

@@ -14,14 +14,14 @@ fail() { echo "$*" >&2; exit 1; }
 [[ $(cat /sys/class/dmi/id/product_name) == 'Dell Pro 16 Plus PB16250' ]] ||
     fail 'This stack is intended for the Dell Pro 16 Plus PB16250.'
 kernel=$(uname -r)
-dpkg --compare-versions "${kernel%%[-+]*}" ge 7.2.6 || fail 'Boot kernel 7.2.6 or newer first.'
-for module in ipu6-drivers ipu-bridge int3472 intel-cvs-led ov05c10-cvs; do
+dpkg --compare-versions "${kernel%%[-+]*}" ge 7.3.4 || fail 'Boot kernel 7.3.4 or newer first.'
+for module in ipu6-drivers ipu-bridge intel-cvs-led ov05c10-cvs; do
     version=$(dpkg-query -W -f='${Version}' "pb16250-$module-dkms")
     status=$(/usr/sbin/dkms status -m "$module" -v "$version" -k "$kernel")
     [[ $status == *': installed'* ]] || fail "$module/$version is not installed for $kernel."
     printf '%s\n' "$status"
 done
-for module in usbio gpio-usbio i2c-usbio; do
+for module in usbio gpio-usbio i2c-usbio intel_skl_int3472_discrete; do
     path=$(/usr/sbin/modinfo -k "$kernel" -F filename "$module")
     case $path in
         /lib/modules/"$kernel"/kernel/*|/usr/lib/modules/"$kernel"/kernel/*) ;;

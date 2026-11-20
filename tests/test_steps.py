@@ -33,7 +33,7 @@ class StepTests(unittest.TestCase):
         result = self.run_script("00-prerequisites.sh", "--plan")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("firmware-iwlwifi", result.stdout)
-        self.assertIn("7.2.6+deb13-amd64", result.stdout)
+        self.assertIn("7.3.4+deb13-amd64", result.stdout)
         result = self.run_script("01-sources.sh", "--plan")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("icamerasrc_slim_api", result.stdout)
@@ -74,11 +74,11 @@ class StepTests(unittest.TestCase):
                     capture_output=True, text=True, check=False,
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
-                if policy.stem in ("usbio", "vision-drivers"):
+                if policy.stem in ("int3472", "usbio", "vision-drivers"):
                     self.assertEqual(result.stdout.splitlines()[0], "no")
                 else:
-                    self.assertEqual(result.stdout.splitlines(), ["yes", "7.2.6", ""])
-            for kernel in ("6.12.111", "7.2.5", "7.2.6", "7.2.7", "7.3.0", "8.0.0"):
+                    self.assertEqual(result.stdout.splitlines(), ["yes", "7.3.4", ""])
+            for kernel in ("6.12.111", "7.2.6", "7.3.3", "7.3.4", "7.3.5", "7.4.0", "8.0.0"):
                 result = subprocess.run(
                     ["bash", "-c",
                      'PACKAGE_NAME=ipu-bridge; source "$1"; '
@@ -86,7 +86,15 @@ class StepTests(unittest.TestCase):
                      "minimum", str(stage / "etc/dkms/ipu-bridge.conf"), kernel],
                     capture_output=True, text=True, check=False,
                 )
-                self.assertEqual(result.returncode, 1 if kernel in ("6.12.111", "7.2.5") else 0)
+                self.assertEqual(result.returncode, 1 if kernel in ("6.12.111", "7.2.6", "7.3.3") else 0)
+            older = stage / "etc/dkms/ipu-bridge.conf"
+            older.write_text(older.read_text().replace('"7.3.4"', '"7.2.6"'))
+            result = subprocess.run(
+                ["bash", "-c", 'source "$1"; check_autoinstall_overrides "$2"',
+                 "overrides", str(ROOT / "scripts/common.sh"), str(stage)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
             (stage / "etc/dkms/usbio-custom.conf").write_text('AUTOINSTALL="no"\n')
             result = subprocess.run(
                 ["bash", "-c", 'source "$1"; check_autoinstall_overrides "$2"',
@@ -104,7 +112,7 @@ class StepTests(unittest.TestCase):
 
     @unittest.skipUnless(
         (ROOT / "sources/intel/ipu6-drivers/.git").exists()
-        and os.uname().release == "7.2.6+deb13-amd64",
+        and os.uname().release == "7.3.4+deb13-amd64",
         "Requires the reference checkouts and audited kernel",
     )
     def test_preparation_does_not_mutate_sources_or_overwrite(self):
@@ -115,12 +123,13 @@ class StepTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             root = Path(temp)
             packages = list(root.iterdir())
-            self.assertEqual(len(packages), 5)
+            self.assertEqual(len(packages), 4)
             self.assertFalse(list(root.glob("usbio-*")))
+            self.assertFalse(list(root.glob("int3472-*")))
             for package in packages:
                 config = (package / "dkms.conf").read_text()
                 self.assertIn('AUTOINSTALL="yes"', config)
-                self.assertIn('BUILD_EXCLUSIVE_KERNEL_MIN="7.2.6"', config)
+                self.assertIn('BUILD_EXCLUSIVE_KERNEL_MIN="7.3.4"', config)
                 self.assertNotIn('BUILD_EXCLUSIVE_KERNEL="', config)
                 result = subprocess.run(
                     ["bash", "-c",

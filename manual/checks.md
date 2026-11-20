@@ -111,9 +111,9 @@ sudo apt install -t trixie-backports linux-image-amd64 linux-headers-amd64
 sudo dkms status -k NEW_KERNEL_RELEASE
 ```
 
-Replace `NEW_KERNEL_RELEASE` with the installed release. All five camera
+Replace `NEW_KERNEL_RELEASE` with the installed release. All four camera
 registrations must show **installed** before rebooting. Keep matching headers:
-DKMS attempts builds automatically for kernels at least 7.2.6, but cannot port
+DKMS attempts builds automatically for kernels at least 7.3.4, but cannot port
 patches when kernel interfaces change. Userspace needs no rebuild for a kernel
 update. After reboot, repeat your installation guide's verification and the
 camera test above.
