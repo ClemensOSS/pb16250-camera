@@ -1,5 +1,11 @@
 ipu6-drivers (@VERSION@) trixie; urgency=medium
 
+  * Update to upstream e52f5e8f1 with PSYS bounds, overflow and mutex fixes.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Fri, 20 Nov 2026 07:57:54 +0100
+
+ipu6-drivers (0~git20260819.71bddb515-1) trixie; urgency=medium
+
   * Package the pinned PB16250 camera component for Debian 13.
 
  -- ClemensOSS <opentvviewer@protonmail.com>  Sun, 11 Oct 2026 18:00:00 +0200
