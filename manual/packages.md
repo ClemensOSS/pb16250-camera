@@ -2,8 +2,6 @@
 
 For **Dell Pro 16 Plus PB16250, Debian 13 amd64**, with kernel **7.3.4 or newer**.
 The reference kernel is **7.3.4+deb13-amd64**. Newer kernels may need patch updates.
-Build and package checks passed; the packaged stack still needs its first
-installation and hardware test on the target laptop.
 
 Use one complete runtime package set. No source checkout or sbuild is needed
 on the target; DKMS compiles the modules locally using matching kernel headers.

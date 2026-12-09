@@ -11,7 +11,7 @@ Use the **physical camera privacy shutter/switch** when you need privacy.
 Run each step separately and stop on errors. Start in this repository:
 
 ```sh
-cd ~/Code/pb16250_camera_manual_code
+cd pb16250-camera
 ```
 
 ## 1. Prepare Debian

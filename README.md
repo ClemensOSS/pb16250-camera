@@ -145,9 +145,9 @@ for rollback; see the [source install guide](manual/README.md) and the
 
 ## Status
 
-The working setup was built and tested on a PB16250 with the scripts (see
-[camera checks](manual/checks.md)). The packages build and pass their
-checks; installing them on the laptop is not tested yet.
+The packages are installed and working on the maintainer's PB16250; the
+install from source was tested there before (see [camera checks](manual/checks.md)
+for what to check).
 
 ## Patches and upstream status
 
@@ -265,4 +265,3 @@ recorded; later commits name it in a `Co-Authored-By:` trailer or a
   privacy indicator.
 - The patched CVS driver replaces the kernel's own, so the camera stack is
   not yet entirely stock kernel.
-- Installing the packages on the laptop is not tested yet (see Status).
