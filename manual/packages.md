@@ -86,8 +86,14 @@ need cleanup: header installation can trigger their rebuilds.
 
 In this workspace, `packages/runtime/` contains the ten required packages.
 `packages/development/` and `packages/debug/` are optional. These local folders
-are ignored by Git; there is no published package repository. To build a set,
-see the [maintainer guide](packaging.md).
+are ignored by Git. To build a set, see the [maintainer guide](packaging.md).
+
+Alternatively, each [GitHub release](https://github.com/ClemensOSS/pb16250-camera/releases)
+carries the same ten runtime packages, built by CI with sbuild (see
+[CI and releases](packaging.md#ci-and-releases)). Download all `.deb` assets of
+one release into an empty `packages/runtime/` folder and continue below; there
+is no `SHA256SUMS` file there, so skip the checksum command. There is no APT
+repository.
 
 Local package links depend on retained build output. When transferring them,
 use `cp -aL packages DESTINATION` to copy the actual files.
