@@ -115,7 +115,7 @@ required for the unshare backend; configured schroots can build the same
 `.dsc` files. No camera hardware, running-kernel headers or MOK key is used
 in the package build. DKMS compilation happens on the target at installation.
 
-CI builds the same source packages (see [CI and releases](#ci-and-releases));
+CI builds the same source packages (see [CI and releases](../README.md#ci-and-releases));
 there is no signed APT repository. Keep `.dsc`, source archives, `.changes`
 and `.buildinfo` alongside release binaries. This is a local package set, not an
 official Debian archive submission. Intel's proprietary binaries retain their
@@ -123,50 +123,8 @@ license notices and are copied without stripping or DWARF rewriting.
 
 ## CI and releases
 
-`.github/workflows/build.yml` runs `ci/build.sh` in a Debian container for
-each target in `ci/targets.json`, on every push and pull request, and
-weekly:
-
-| Target | Container | Kernel headers |
-|---|---|---|
-| Debian stable | `debian:trixie` | trixie-backports |
-
-Each build:
-
-1. Fetches the pinned Intel sources (`scripts/01-sources.sh`) and runs the
-   unit tests, including the source checks.
-2. Builds all source packages with `bash scripts/build-debs.sh`, as an
-   ordinary user, in clean trixie sbuild chroots, with sbuild's lintian
-   checks.
-3. Installs the five DKMS packages and builds their modules against the
-   newest trixie-backports kernel headers. This shows that the modules
-   compile against the current backports kernel; it does not test hardware.
-
-The weekly run catches a new backports kernel that breaks the module build
-without a new commit. The binaries (`out/`) and source packages with sbuild
-logs (`out/source/`) are kept as a workflow artifact.
-
-To release, update the `pb16250-camera` version in `packaging/versions.tsv`
-and its changelog, commit, then tag and push:
-
-```sh
-git tag -a v<version> -m "pb16250-camera <version>" && git push origin v<version>
-```
-
-CI then creates the GitHub release from the newest `pb16250-camera` changelog
-entry and attaches the ten runtime packages (everything but `-dev` and
-`-dbgsym`). The tag must match the `pb16250-camera` version.
-
-To run the CI build locally, use a fresh clone (the container works on it as
-root); sbuild needs a privileged container:
-
-```sh
-git clone https://github.com/ClemensOSS/pb16250-camera.git /tmp/pb16250-camera-ci
-cd /tmp/pb16250-camera-ci
-docker run --rm -t --privileged -v "$PWD":/src -w /src \
-    -e DIST=trixie -e KERNEL_SUITE=trixie-backports \
-    debian:trixie sh ci/build.sh
-```
+CI builds these packages on every push and attaches them to releases; see
+[CI and releases](../README.md#ci-and-releases) in the README.
 
 ## Installation and migration
 

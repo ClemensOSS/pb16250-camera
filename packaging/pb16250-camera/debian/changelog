@@ -2,6 +2,7 @@ pb16250-camera (@VERSION@) trixie; urgency=medium
 
   * Require kernel 7.3.4 or newer and drop the INT3472 DKMS dependency.
   * Break older pb16250-int3472-dkms so upgrades restore the stock module.
+  * Build all packages in CI and attach them to GitHub releases.
 
  -- ClemensOSS <opentvviewer@protonmail.com>  Fri, 20 Nov 2026 07:57:54 +0100
 

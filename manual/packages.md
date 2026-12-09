@@ -89,8 +89,8 @@ In this workspace, `packages/runtime/` contains the nine required packages.
 are ignored by Git. To build a set, see the [maintainer guide](packaging.md).
 
 Alternatively, each [GitHub release](https://github.com/ClemensOSS/pb16250-camera/releases)
-carries the same ten runtime packages, built by CI with sbuild (see
-[CI and releases](packaging.md#ci-and-releases)). Download all `.deb` assets of
+carries the same nine runtime packages, built by CI with sbuild (see
+[CI and releases](../README.md#ci-and-releases)). Download all `.deb` assets of
 one release into an empty `packages/runtime/` folder and continue below; there
 is no `SHA256SUMS` file there, so skip the checksum command. There is no APT
 repository.
