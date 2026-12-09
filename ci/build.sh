@@ -82,6 +82,7 @@ cp build/packages/repo/*.deb out/
 for f in build/packages/*/*; do
 	case $f in
 	build/packages/repo/*) ;;
+	*:*) ;; # sbuild's timestamped log; the .build symlink is copied instead
 	*.dsc | *.tar.* | *.changes | *.buildinfo | *.build) cp "$f" out/source/ ;;
 	esac
 done
