@@ -15,7 +15,7 @@ absent so that the firmware keeps its default LED and power handling.
 
 --- a/core.c
 +++ b/core.c
-@@ -388,6 +388,18 @@
+@@ -390,6 +390,18 @@
  
  	cvs_set_quirks(ctx, n.resp.vid_pid.v_id, n.resp.vid_pid.p_id);
  

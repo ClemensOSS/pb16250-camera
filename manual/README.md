@@ -1,7 +1,7 @@
 # Install from source
 
-For **Dell Pro 16 Plus PB16250, Debian 13 amd64**, with kernel **7.2.6 or newer**.
-The tested reference is **7.2.6+deb13-amd64**. Later kernels may need patch updates.
+For **Dell Pro 16 Plus PB16250, Debian 13 amd64**, with kernel **7.3.4 or newer**.
+The tested reference is **7.3.4+deb13-amd64**. Later kernels may need patch updates.
 For finished `.deb` files, use the [package guide](packages.md) instead.
 Do not mix the two installation methods.
 
@@ -35,7 +35,7 @@ bash scripts/01-sources.sh
 sudo bash scripts/02-build-modules.sh
 ```
 
-This fetches pinned Intel sources and builds/signs five DKMS components.
+This fetches pinned Intel sources and builds/signs four DKMS components.
 Debian supplies USBIO; no USBIO replacement or `vision-drivers` is needed.
 
 ## 3. Check Secure Boot

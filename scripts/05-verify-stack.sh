@@ -20,6 +20,10 @@ for module in ipu_bridge intel_cvs ov05c10; do
         die "$module loaded source differs from disk; fully power-cycle first"
     /usr/sbin/modinfo -F filename "$module"
 done
+path=$(/usr/sbin/modinfo -F filename intel_skl_int3472_discrete)
+[[ $path == /lib/modules/$KERNEL/kernel/* || $path == /usr/lib/modules/$KERNEL/kernel/* ]] ||
+    die "INT3472 is not the stock kernel module: $path"
+printf '%s\n' "$path"
 for module in usbio gpio_usbio i2c_usbio; do
     [[ -d /sys/module/$module && -r /sys/module/$module/taint ]] ||
         die "Debian USBIO module is not loaded: $module"

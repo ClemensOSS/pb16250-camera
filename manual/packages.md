@@ -1,7 +1,7 @@
 # Install Debian packages
 
-For **Dell Pro 16 Plus PB16250, Debian 13 amd64**, with kernel **7.2.6 or newer**.
-The reference kernel is **7.2.6+deb13-amd64**. Newer kernels may need patch updates.
+For **Dell Pro 16 Plus PB16250, Debian 13 amd64**, with kernel **7.3.4 or newer**.
+The reference kernel is **7.3.4+deb13-amd64**. Newer kernels may need patch updates.
 Build and package checks passed; the packaged stack still needs its first
 installation and hardware test on the target laptop.
 
@@ -75,7 +75,7 @@ it, and check before continuing:
 ```sh
 uname -r
 test -d "/lib/modules/$(uname -r)/build" && echo 'Matching headers present'
-dpkg --compare-versions "$(uname -r | cut -d+ -f1 | cut -d- -f1)" ge 7.2.6
+dpkg --compare-versions "$(uname -r | cut -d+ -f1 | cut -d- -f1)" ge 7.3.4
 ```
 
 The last command must exit successfully. Keep a previous working kernel in
@@ -84,7 +84,7 @@ need cleanup: header installation can trigger their rebuilds.
 
 ## 2. Install the runtime packages
 
-In this workspace, `packages/runtime/` contains the ten required packages.
+In this workspace, `packages/runtime/` contains the nine required packages.
 `packages/development/` and `packages/debug/` are optional. These local folders
 are ignored by Git. To build a set, see the [maintainer guide](packaging.md).
 
@@ -107,7 +107,10 @@ sudo dkms status -k "$(uname -r)"
 
 Checksums detect corruption; they do not authenticate downloads. Review APT's
 transaction. Stop on build failures, legacy-file conflicts or unrelated removals.
-All five camera DKMS registrations must show **installed** for the running kernel.
+All four camera DKMS registrations must show **installed** for the running kernel.
+When upgrading from a 7.2.6-based set, APT removes `pb16250-int3472-dkms`;
+DKMS then restores the stock INT3472 modules, which already wait long enough
+for the sensor handshake.
 Preserve local calibration when dpkg asks about `/etc/camera` changes.
 
 ## 3. Secure Boot and power cycle

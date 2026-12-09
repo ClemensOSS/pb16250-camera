@@ -53,11 +53,11 @@ def main():
                 if len(configs) != 1:
                     raise RuntimeError(f"Expected one DKMS definition in {name}")
                 values = subprocess.check_output([
-                    "bash", "-c", 'kernelver=7.2.6; kernel_source_dir=/unused; '
+                    "bash", "-c", 'kernelver=7.3.4; kernel_source_dir=/unused; '
                     'source "$1"; printf "%s\\n%s\\n" "$AUTOINSTALL" '
                     '"$BUILD_EXCLUSIVE_KERNEL_MIN"; printf "%s\\n" "${BUILT_MODULE_NAME[@]}"',
                     "check", str(configs[0])], text=True).splitlines()
-                if values[:2] != ["yes", "7.2.6"]:
+                if values[:2] != ["yes", "7.3.4"]:
                     raise RuntimeError(f"Invalid DKMS autoinstall policy in {name}")
                 if name == "pb16250-ipu6-drivers-dkms" and "ov05c10" in values[2:]:
                     raise RuntimeError("Full Intel package overwrites patched OV05C10")

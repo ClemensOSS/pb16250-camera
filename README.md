@@ -1,8 +1,8 @@
 # Dell PB16250 camera on Debian 13
 
 Camera drivers and an on-demand PipeWire provider for the Dell Pro 16 Plus
-PB16250 (OV05C10). Requires Debian 13 amd64 and kernel 7.2.6 or newer;
-7.2.6+deb13-amd64 is the tested reference.
+PB16250 (OV05C10). Requires Debian 13 amd64 and kernel 7.3.4 or newer;
+7.3.4+deb13-amd64 is the tested reference.
 
 Choose one installation method:
 

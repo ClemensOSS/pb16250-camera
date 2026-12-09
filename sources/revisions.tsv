@@ -1,5 +1,5 @@
 component	upstream	branch	revision
-ipu6-drivers	https://github.com/intel/ipu6-drivers.git	master	71bddb5158fb7f0bd244ad7aa6b2efab024531a7
+ipu6-drivers	https://github.com/intel/ipu6-drivers.git	master	e52f5e8f1da6aac7063358ec85514d603e51e44e
 ipu6-camera-bins	https://github.com/intel/ipu6-camera-bins.git	main	30e87664829782811a765b0ca9eea3a878a7ff29
 ipu6-camera-hal	https://github.com/intel/ipu6-camera-hal.git	main	7ccab62d133e053c8628f3591b636a761f06c956
 icamerasrc	https://github.com/intel/icamerasrc.git	icamerasrc_slim_api	7517af78f49a18dde6de86042055aa14ebe6d184

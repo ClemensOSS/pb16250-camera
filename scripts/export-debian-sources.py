@@ -12,7 +12,6 @@ PATCHES = {
     'ipu6-drivers': [('ov05c10-control-runtime-pm.patch', 'drivers/media/i2c')],
     'pb16250-camera-kernel': [
         ('ipu-bridge-ov05c10-link-frequency.patch', 'ipu-bridge'),
-        ('int3472-handshake-delay.patch', 'int3472'),
         ('cvs-legacy-protocol-host-id.patch', 'cvs'),
         ('cvs-ownership-handshake-debug.patch', 'cvs'),
     ],

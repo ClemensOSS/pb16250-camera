@@ -4,11 +4,15 @@
 set -euo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-MIN_KERNEL=7.2.6
-REFERENCE_KERNEL=7.2.6+deb13-amd64
+MIN_KERNEL=7.3.4
+REFERENCE_KERNEL=7.3.4+deb13-amd64
 KERNEL=$(uname -r)
-DEBIAN_VERSION=7.2.6-1~bpo13+1
-MODULES=(ipu6-drivers ipu-bridge int3472 intel-cvs-led ov05c10-cvs)
+DEBIAN_VERSION=7.3.4-1~bpo13+1
+MODULES=(ipu6-drivers ipu-bridge intel-cvs-led ov05c10-cvs)
+# DKMS packages that must not replace stock modules. Releases up to 7.2.6
+# shipped int3472; Linux 7.3 provides its handshake delay itself.
+DISABLED_MODULES=(int3472 usbio vision-drivers)
+POLICY_HEADER='# PB16250 camera autoinstall policy'
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 trap 'printf "ERROR: Failed at line %s. Stop and inspect the output; no automatic rollback.\n" "$LINENO" >&2' ERR
 
@@ -56,7 +60,7 @@ set_release() {
             patches/*.patch config/dkms-*.conf scripts/common.sh scripts/[0-9]*.sh |
             sha256sum | cut -c1-12
     )
-    VERSION="7.2.6+pb16250.$digest"
+    VERSION="$MIN_KERNEL+pb16250.$digest"
     RELEASE="$ROOT/build/$VERSION"
 }
 check_mok_enrollment() {
@@ -87,20 +91,36 @@ check_signing() {
         die "Cannot determine Secure Boot state"
     fi
 }
+policy_for() {
+    local name
+    for name in "${DISABLED_MODULES[@]}"; do
+        [[ $1 != "$name" ]] || { printf '%s\n' "$ROOT/config/dkms-vision-disabled.conf"; return; }
+    done
+    printf '%s\n' "$ROOT/config/dkms-autoinstall.conf"
+}
+uninstall_disabled_modules() {
+    local name entry package
+    for name in "${DISABLED_MODULES[@]}"; do
+        [[ $name != usbio ]] || continue
+        while IFS= read -r entry; do
+            [[ $entry == *": installed"* ]] || continue
+            package=${entry%%,*}
+            /usr/sbin/dkms uninstall -m "$name" -v "${package#*/}" -k "$KERNEL"
+        done < <(/usr/sbin/dkms status -m "$name" -k "$KERNEL")
+    done
+}
 check_autoinstall_overrides() {
     local prefix=${1:-} name file policy
     [[ ! -e $prefix/etc/dkms/no-autoinstall ]] ||
         die "DKMS autoinstall is globally disabled by $prefix/etc/dkms/no-autoinstall; review it first"
-    for name in "${MODULES[@]}" usbio vision-drivers; do
-        policy="$ROOT/config/dkms-autoinstall.conf"
-        case "$name" in
-            usbio|vision-drivers) policy="$ROOT/config/dkms-vision-disabled.conf" ;;
-        esac
+    for name in "${MODULES[@]}" "${DISABLED_MODULES[@]}"; do
+        policy=$(policy_for "$name")
         for file in "$prefix/etc/dkms/$name"*.conf; do
             [[ -e $file || -L $file ]] || continue
             [[ $file == "$prefix/etc/dkms/$name.conf" && ! -L $file ]] ||
                 die "Review version/kernel-specific or symlinked DKMS override: $file"
-            cmp -s "$policy" "$file" ||
+            # Policies written by earlier releases of this recipe may be replaced.
+            cmp -s "$policy" "$file" || [[ $(head -n 1 "$file") == "$POLICY_HEADER" ]] ||
                 die "Existing DKMS override needs manual review: $file"
         done
     done
@@ -108,11 +128,8 @@ check_autoinstall_overrides() {
 install_autoinstall_policy() {
     local prefix=$1 backup=$2 name policy destination
     mkdir -p "$prefix/etc/dkms" "$backup/dkms-overrides-before"
-    for name in "${MODULES[@]}" usbio vision-drivers; do
-        policy="$ROOT/config/dkms-autoinstall.conf"
-        case "$name" in
-            usbio|vision-drivers) policy="$ROOT/config/dkms-vision-disabled.conf" ;;
-        esac
+    for name in "${MODULES[@]}" "${DISABLED_MODULES[@]}"; do
+        policy=$(policy_for "$name")
         destination="$prefix/etc/dkms/$name.conf"
         if [[ -e $destination ]]; then
             cp -a "$destination" "$backup/dkms-overrides-before/$name.conf"

@@ -1,7 +1,7 @@
 # Maintainer reference: Debian source packages and sbuild
 
 The integration repository builds six independent Debian source packages and
-12 binary packages. Users install the `pb16250-camera` metapackage. Each Intel
+11 binary packages. Users install the `pb16250-camera` metapackage. Each Intel
 repository has its own source package, version, build dependencies and Debian
 packaging; a driver-only update does not require a userspace rebuild.
 
@@ -11,7 +11,7 @@ packaging; a driver-only update does not require a userspace rebuild.
 | `ipu6-camera-hal` | `libpb16250-camhal0`, `libpb16250-camhal-dev` |
 | `icamerasrc` | `gstreamer1.0-pb16250-icamerasrc` |
 | `ipu6-drivers` | `pb16250-ipu6-drivers-dkms`, `pb16250-ov05c10-cvs-dkms` |
-| `pb16250-camera-kernel` | `pb16250-ipu-bridge-dkms`, `pb16250-int3472-dkms`, `pb16250-intel-cvs-led-dkms` |
+| `pb16250-camera-kernel` | `pb16250-ipu-bridge-dkms`, `pb16250-intel-cvs-led-dkms` |
 | `pb16250-camera` | `pb16250-camera-pipewire`, `pb16250-camera` |
 
 The two `-dev` packages are build dependencies, not dependencies of the user
@@ -44,8 +44,8 @@ an `.orig.tar.xz`, while the package definitions and patches are in a separate
 kernel snapshot. Only the locally authored provider/metapackage source uses
 `3.0 (native)`.
 
-The exporter assigns the OV05C10 patch to `ipu6-drivers`; the bridge, INT3472
-and two CVS patches belong to `pb16250-camera-kernel`. It normalizes the flat
+The exporter assigns the OV05C10 patch to `ipu6-drivers`; the bridge and
+two CVS patches belong to `pb16250-camera-kernel`. It normalizes the flat
 paths used by the manual recipe into the upstream source layouts and creates
 `debian/patches/series` in the appropriate exported package. Quilt applies
 those patches before the build. Clean upstream checkouts remain unchanged;

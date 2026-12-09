@@ -1,13 +1,14 @@
-Debian package: linux-source-7.2
-Package version: 7.2.6-1~bpo13+1
-Reference kernel: 7.2.6+deb13-amd64
-Archive: linux-source-7.2.tar.xz
-Archive SHA-256: 48820cf63130e3b611127bc455009b365f1dbfae069612d812557ae5f1da0723
+Debian package: linux-source-7.3
+Package version: 7.3.4-1~bpo13+1
+Reference kernel: 7.3.4+deb13-amd64
+Archive: linux-source-7.3.tar.xz
+Archive SHA-256: 76df1affb19f24926949369be1d74b60071c963c598ce8780bddd4bbf0fc3bc4
 
 sources/kernel contains unmodified files extracted from this archive.
-Only drivers/media/pci/intel/ipu-bridge.c,
-drivers/media/i2c/cvs/{core.c,v4l2.c,icvs.h,Makefile}, and
-drivers/platform/x86/intel/int3472/* are copied.
+Only drivers/media/pci/intel/ipu-bridge.c and
+drivers/media/i2c/cvs/{core.c,v4l2.c,icvs.h,Makefile} are copied.
+The stock INT3472 driver is used: Linux 7.3 already waits 200 ms for the
+sensor handshake (844982d3b993), longer than the former 50 ms local patch.
 The GPL-2.0 license text is included alongside these components.
 No full kernel checkout or archive is stored in this workspace.
 Kernel-derived source licenses and copyright notices are retained.

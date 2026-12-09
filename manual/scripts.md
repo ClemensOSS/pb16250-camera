@@ -40,19 +40,18 @@ without downloading. Kernel snapshots are verified with `SHA256SUMS`.
 
 Checks the model, running kernel minimum, matching headers and that the
 on-disk USBIO modules come from Debian's `kernel/` directories. Produces these
-five DKMS registrations:
+four DKMS registrations:
 
 | DKMS name | Source and local behavior |
 | --- | --- |
 | `ipu6-drivers` | Intel PSYS and supporting sensors; upstream DKMS applies its header patch, and the install list excludes OV05C10 |
 | `ipu-bridge` | Kernel bridge plus the OV05C10 link-frequency patch |
-| `int3472` | Three kernel INT3472 modules plus handshake delay |
 | `intel-cvs-led` | Kernel CVS plus legacy-protocol and ownership retry patches |
 | `ov05c10-cvs` | Separate Intel OV05C10 sensor with runtime-PM control fix |
 
 Copies sources before patching, applies patches with zero fuzz, and refuses
 existing destination trees. Each tree contains its own `dkms.conf` with
-`AUTOINSTALL=yes` and a 7.2.6 minimum. `dkms add` registers each tree; `dkms
+`AUTOINSTALL=yes` and a 7.3.4 minimum. `dkms add` registers each tree; `dkms
 build` compiles for the running kernel and signs using the machine's DKMS key.
 The script checks that the generated modules carry a signer. It does not
 install/load the modules or enroll the key. Registration does enable future
@@ -95,16 +94,16 @@ DKMS overrides. Keep it. Failure after writes begin can leave a partial install.
 
 Copies the selected files, refreshes `ldconfig`, creates `/run/camera`, writes
 camera autoinstall policies and disables legacy USBIO/vision autoinstall. It
-uninstalls an installed legacy `vision-drivers` registration for the running
-kernel, force-installs the five built registrations, then runs `depmod` and
+uninstalls installed legacy `vision-drivers` and `int3472` registrations for the
+running kernel, force-installs the four built registrations, then runs `depmod` and
 `update-initramfs`. It does not remove every older DKMS registration, unload
 modules or restart capture. Finish with a full power cycle.
 
 ### 05: verification after the power cycle
 
 Requires the exact hash-derived release calculated from this checkout. Checks
-all five registrations are installed, compares loaded versus on-disk source
-versions for bridge/CVS/OV05C10, and checks loaded USBIO is not out-of-tree.
+all four registrations are installed and INT3472 is the stock module, compares
+loaded versus on-disk source versions for bridge/CVS/OV05C10, and checks loaded USBIO is not out-of-tree.
 Reads `/dev/media0` for Intel CVS and OV05C10, prints library resolution and
 recent kernel messages. Journal permissions may require a separate sudo
 journal command. Passing these checks is not a picture, FPS or LED test.
@@ -146,9 +145,9 @@ backup needs a separate inventory and cleanup, not this rollback command.
 ### 08: future-kernel policy only
 
 Checks installed camera registrations, stock USBIO, signing and override
-compatibility. Saves previous overrides, then writes five camera policies and
-two disabling policies for USBIO/legacy vision. It refuses custom/version- or
-kernel-specific overrides and global `no-autoinstall`. It does not build,
+compatibility. Saves previous overrides, then writes four camera policies and
+three disabling policies for USBIO, INT3472 and legacy vision. It refuses
+custom/version- or kernel-specific overrides and global `no-autoinstall`. It does not build,
 install, unload or reload modules, alter APT or remove old registrations.
 `--destdir NEW_STAGING_ROOT` writes the proposed files and backup layout into
 a new directory for inspection.

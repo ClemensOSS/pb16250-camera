@@ -68,6 +68,4 @@ if (ROOT / "drivers").is_dir():
     simple("ov05c10-cvs", ROOT / "drivers/media/i2c/ov05c10.c", ["ov05c10"])
 else:
     simple("ipu-bridge", ROOT / "ipu-bridge/ipu-bridge.c", ["ipu-bridge"])
-    simple("int3472", ROOT / "int3472", ["intel_skl_int3472_discrete",
-           "intel_skl_int3472_tps68470", "intel_skl_int3472_common"], "CONFIG_INTEL_SKL_INT3472=m")
     simple("intel-cvs-led", ROOT / "cvs", ["intel_cvs"], "CONFIG_VIDEO_INTEL_CVS=m")

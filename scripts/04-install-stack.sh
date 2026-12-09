@@ -85,12 +85,7 @@ for path in "${install_files[@]}"; do
 done
 /sbin/ldconfig
 systemd-tmpfiles --create /etc/tmpfiles.d/camera-hal.conf
-if /usr/sbin/dkms status -m vision-drivers -k "$KERNEL" | grep -q ': installed'; then
-    while IFS= read -r entry; do
-        old=${entry%%,*}
-        /usr/sbin/dkms uninstall -m vision-drivers -v "${old#*/}" -k "$KERNEL"
-    done < <(/usr/sbin/dkms status -m vision-drivers -k "$KERNEL" | grep ': installed')
-fi
+uninstall_disabled_modules
 for name in "${MODULES[@]}"; do
     /usr/sbin/dkms install -m "$name" -v "$VERSION" -k "$KERNEL" --force
 done
