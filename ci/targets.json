@@ -1,0 +1,9 @@
+[
+  {
+    "id": "stable",
+    "name": "Debian stable, backports kernel",
+    "image": "debian:trixie",
+    "dist": "trixie",
+    "kernel_suite": "trixie-backports"
+  }
+]

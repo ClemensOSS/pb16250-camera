@@ -1,0 +1,97 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  schedule:
+    # weekly: catch a new Debian kernel that breaks the module build
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The build targets are in ci/targets.json; "scheduled_only" ones run on
+  # the weekly and manual runs only.
+  targets:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.targets.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: targets
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          matrix=$(jq -c --arg event "$EVENT" '[.[] | select(
+            (.scheduled_only // false | not) or
+            $event == "schedule" or $event == "workflow_dispatch")]' \
+            ci/targets.json)
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "$matrix" | jq -r '.[].name'
+
+  build:
+    needs: targets
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.targets.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build in ${{ matrix.image }}
+        env:
+          IMAGE: ${{ matrix.image }}
+          DIST: ${{ matrix.dist }}
+          KERNEL_SUITE: ${{ matrix.kernel_suite }}
+        run: |
+          # sbuild's unshare mode needs unprivileged user namespaces, which
+          # the Ubuntu runner restricts
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          docker run --rm -t --privileged -v "$PWD":/src -w /src \
+            -e DIST -e KERNEL_SUITE "$IMAGE" sh ci/build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pb16250-camera-${{ matrix.id }}
+          path: out/
+          if-no-files-found: error
+
+  # On a v<version> tag: attach the runtime packages (all but -dev and
+  # -dbgsym) to the GitHub release, creating the release from the newest
+  # pb16250-camera changelog entry if it does not exist. <version> is the
+  # pb16250-camera version in packaging/versions.tsv.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: pb16250-camera-stable
+          path: out
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! ls out/pb16250-camera_"${TAG#v}"_*.deb > /dev/null 2>&1; then
+            echo "tag $TAG does not match the pb16250-camera version:" \
+              out/pb16250-camera_*.deb >&2
+            exit 1
+          fi
+          debs=$(ls out/*.deb | grep -v -e '-dev_' -e '-dbgsym_')
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" $debs --clobber
+          else
+            gh release create "$TAG" $debs --title "pb16250-camera ${TAG#v}" \
+              --notes-file out/release-notes.md
+          fi
