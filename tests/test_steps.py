@@ -43,7 +43,7 @@ class StepTests(unittest.TestCase):
         self.assertIn("checks.md#secure-boot", manual)
         self.assertIn("checks.md#camera-test", manual)
         manual += (ROOT / "manual/checks.md").read_text()
-        self.assertIn("cd ~/Code/pb16250_camera_manual_code", manual)
+        self.assertIn("cd pb16250-camera", manual)
         self.assertIn("media.webrtc.camera.allow-pipewire", manual)
         self.assertIn("chrome://flags/#enable-webrtc-pipewire-camera", manual)
         self.assertIn("--enable-features=WebRtcPipeWireCamera", manual)
