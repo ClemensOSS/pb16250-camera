@@ -3,11 +3,11 @@ Upstream-Name: pb16250-camera
 Source: See revisions.tsv in this package
 
 Files: *
-Copyright: 2026 Clemens
+Copyright: 2026 ClemensOSS
 License: GPL-2
  See /usr/share/common-licenses/GPL-2 on Debian systems.
 
 Files: debian/*
-Copyright: 2026 Clemens
+Copyright: 2026 ClemensOSS
 License: GPL-2
  See /usr/share/common-licenses/GPL-2 on Debian systems.

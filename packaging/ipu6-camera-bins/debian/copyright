@@ -9,7 +9,7 @@ License: Intel-binary
  /usr/share/doc/libpb16250-ipu6-bins/LICENSE in the installed package.
 
 Files: debian/*
-Copyright: 2026 Clemens
+Copyright: 2026 ClemensOSS
 License: GPL-2
  See /usr/share/common-licenses/GPL-2 on Debian systems.
 

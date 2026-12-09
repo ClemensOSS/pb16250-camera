@@ -1,4 +1,4 @@
-From: Clemens <clemens@dell-clemens>
+From: ClemensOSS <opentvviewer@protonmail.com>
 Subject: [PATCH] media: i2c: cvs: keep firmware defaults on protocol 1.x devices
 
 Protocol 1.x CVS firmware does not prefix I2C responses with 0xCAFEB0BA
