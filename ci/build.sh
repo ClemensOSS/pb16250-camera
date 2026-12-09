@@ -13,10 +13,11 @@
 #   KERNEL_SUITE  apt suite for the kernel headers, e.g. trixie-backports
 #                 (default: the container's own sources)
 #
-#  1. Run the unit tests.
-#  2. Fetch the pinned Intel sources (scripts/01-sources.sh) and build all
-#     source packages with sbuild (scripts/build-debs.sh), as an ordinary
-#     user, into out/ (binaries) and out/source/ (source packages, logs).
+#  1. Fetch the pinned Intel sources (scripts/01-sources.sh) and run the
+#     unit tests, which then include the source checks.
+#  2. Build all source packages with sbuild (scripts/build-debs.sh), as an
+#     ordinary user, into out/ (binaries) and out/source/ (source packages,
+#     logs).
 #  3. Install the DKMS packages and build their modules against the newest
 #     kernel headers of KERNEL_SUITE.
 set -eu
@@ -48,7 +49,7 @@ fi
 apt-get update -q
 apt-get install -y -q --no-install-recommends \
 	ca-certificates git python3 curl dpkg-dev sbuild mmdebstrap uidmap \
-	iproute2 zstd lintian build-essential dkms kmod openssl
+	iproute2 zstd lintian systemd build-essential dkms kmod openssl
 apt-get install -y -q --no-install-recommends \
 	${KERNEL_SUITE:+-t "$KERNEL_SUITE"} linux-headers-amd64
 endgroup
@@ -64,12 +65,12 @@ grep -q '^builder:' /etc/subuid ||
 	usermod --add-subuids 100000-165535 --add-subgids 100000-165535 builder
 chown -R builder: .
 
-group "Unit tests"
-as_builder python3 -m unittest discover -s tests -v
-endgroup
-
 group "Fetch the pinned Intel sources"
 as_builder bash scripts/01-sources.sh
+endgroup
+
+group "Unit tests"
+as_builder python3 -m unittest discover -s tests -v
 endgroup
 
 group "Build all source packages with sbuild"
