@@ -89,9 +89,19 @@ jobs:
             exit 1
           fi
           debs=$(ls out/*.deb | grep -v -e '-dev_' -e '-dbgsym_')
+          # Keep Debian filenames intact, including tildes that GitHub renames.
+          (
+            cd out
+            files=( source/*.dsc source/*.tar.* )
+            for file in *.deb; do
+              if [[ "$file" != *-dbgsym_* ]]; then files+=("$file"); fi
+            done
+            sha256sum "${files[@]}" > SHA256SUMS
+            tar -cf ../apt.tar SHA256SUMS "${files[@]}"
+          )
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" $debs --clobber
+            gh release upload "$TAG" $debs apt.tar --clobber
           else
-            gh release create "$TAG" $debs --title "pb16250-camera ${TAG#v}" \
+            gh release create "$TAG" $debs apt.tar --title "pb16250-camera ${TAG#v}" \
               --notes-file out/release-notes.md
           fi

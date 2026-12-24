@@ -83,8 +83,10 @@ Secure Boot.
 ## Secure Boot
 
 With Secure Boot the kernel only loads signed modules. DKMS signs them with
-its own key (`/var/lib/dkms/mok.key`, created on the first DKMS build);
-enroll its certificate once:
+its own key (`/var/lib/dkms/mok.key`, created on the first DKMS build).
+After the first build, check `mokutil --test-key /var/lib/dkms/mok.pub`.
+If the certificate is missing from the enrolled keys, use
+[MOK Watch](https://github.com/ClemensOSS/mok-watch) or enroll it manually.
 
 ```sh
 sudo mokutil --import /var/lib/dkms/mok.pub   # asks for a one-time password
@@ -100,33 +102,28 @@ Pick one of the two ways; don't mix them.
 
 ### Debian packages (recommended)
 
-Download all `.deb` files of the newest
-[release](https://github.com/ClemensOSS/pb16250-camera/releases) into an
-empty folder, or build them yourself (see [building](manual/packaging.md)):
+Boot the [backports kernel](#installing-the-backports-kernel-debian-stable)
+first. Add the [ClemensOSS Trixie repository](https://clemensoss.github.io/apt/)
+with `main contrib non-free`. If you already use the original `main`-only
+source, update it using the same guide. APT pulls in the four DKMS drivers,
+Intel's proprietary IPU6 libraries and the PipeWire integration.
 
 ```sh
-sudo apt install sbuild mmdebstrap uidmap dpkg-dev git python3
-git clone https://github.com/ClemensOSS/pb16250-camera.git
-cd pb16250-camera
-bash scripts/01-sources.sh            # fetch the pinned Intel sources
-bash scripts/build-debs.sh            # packages in build/packages/repo/
+sudo apt install pb16250-camera
+dkms status
 ```
 
-(From `build/packages/repo/`, leave out the `-dev` and `-dbgsym` packages.)
-In the folder with the packages:
-
-```sh
-sudo apt install ./*.deb
-sudo dkms status                      # four camera drivers: installed
-sudo poweroff                         # a full power cycle resets the CVS chip
-```
+Check that all four drivers show `installed` for the running kernel.
+With Secure Boot enabled, complete [key enrollment](#secure-boot) if needed.
+Save your work, shut down fully to reset the CVS chip, then power on again.
 
 After powering on, choose **Dell IPU6 Camera** in your application. Browsers
 need PipeWire camera support switched on; see the
 [camera test](manual/checks.md#camera-test). `pb16250-camera-setup --status`
 checks the installation.
 
-Upgrade by installing all packages of a newer release together. To remove:
+APT upgrades the stack together. For local builds, see the
+[packaging guide](manual/packaging.md). To remove the runtime packages, run
 
 ```sh
 sudo apt purge pb16250-camera pb16250-camera-pipewire \
@@ -219,6 +216,11 @@ git tag -a v<version> -m "pb16250-camera <version>" && git push origin v<version
 CI then creates the GitHub release from that changelog entry and attaches
 the nine runtime packages (everything but `-dev` and `-dbgsym`). The tag must
 match the `pb16250-camera` version.
+
+Future tagged builds also attach `apt.tar` for the
+[APT archive](https://github.com/ClemensOSS/apt#publish-another-package).
+It preserves Debian filenames, source packages, binary packages and SHA-256
+checksums. Debug symbols and build logs stay in CI.
 
 To run the CI build locally, use a fresh clone (the container works on it as
 root); sbuild needs a privileged container:
